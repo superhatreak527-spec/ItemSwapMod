@@ -1,0 +1,13 @@
+{
+  "itemGroup.itemswap": "Example Mod Tab",
+  "block.itemswap.example_block": "Example Block",
+  "item.itemswap.example_item": "Example Item",
+
+  "itemswap.configuration.title": "ItemSwap Configs",
+  "itemswap.configuration.section.itemswap.common.toml": "ItemSwap Configs",
+  "itemswap.configuration.section.itemswap.common.toml.title": "ItemSwap Configs",
+  "itemswap.configuration.items": "Item List",
+  "itemswap.configuration.logDirtBlock": "Log Dirt Block",
+  "itemswap.configuration.magicNumberIntroduction": "Magic Number Text",
+  "itemswap.configuration.magicNumber": "Magic Number"
+}
