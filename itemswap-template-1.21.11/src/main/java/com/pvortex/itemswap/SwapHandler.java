@@ -1,4 +1,4 @@
-package com.pvortex.itemswap;
+ackage com.pvortex.itemswap;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 
@@ -7,8 +7,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 import net.minecraft.network.chat.Component;
-
-import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 
 import net.minecraft.server.MinecraftServer;
 
@@ -22,19 +20,14 @@ import net.minecraft.util.RandomSource;
 
 import net.minecraft.world.entity.player.Inventory;
 
+import net.minecraft.world.flag.FeatureFlagSet;
 
-استيراد net.minecraft.world.flag.FeatureFlagSet؛
-
-استيراد net.minecraft.world.item.Item؛
+import net.minecraft.world.item.Item;
 
 استيراد net.minecraft.world.item.ItemStack؛
-
 استيراد net.neoforged.bus.api.SubscribeEvent؛
-
 استيراد net.neoforged.fml.common.EventBusSubscriber؛
-
 استيراد net.neoforged.neoforge.event.RegisterCommandsEvent؛
-
 استيراد net.neoforged.neoforge.event.tick.ServerTickEvent؛
 
 استيراد java.util.ArrayList؛
@@ -46,10 +39,7 @@ import net.minecraft.world.entity.player.Inventory;
 @EventBusSubscriber(modid = ItemSwapMod.MOD_ID)
 public class SwapHandler {
 
-// العناصر التي قد تُخلّ بالتحدي أو التي تقتصر على وضع الإبداع.
-
 private static final Set<String> BLACKLIST = Set.of(
-
 "air", "barrier", "light", "bedrock", "command_block", "chain_command_block",
 
 "repeating_command_block", "command_block_minecart", "structure_block",
@@ -63,16 +53,13 @@ private static final Set<String> BLACKLIST = Set.of(
 );
 
 private static boolean running = false;
-
-private static int intervalTicks = 600; // 30 seconds
+private static int intervalTicks = 600; // 30 ثانية
 private static int ticksLeft = 600;
 
 private static List<Item> pool = null;
 
 @SubscribeEvent
-
 public static void onServerTick(ServerTickEvent.Post event) {
-
 if (!running) return;
 
 MinecraftServer server = event.getServer();
@@ -88,32 +75,31 @@ showTimer(server, false);
 
 return;
 
-
 }
-
-// تحديث العد التنازلي مرة واحدة في الثانية.
 
 if (ticksLeft % 20 == 0) {
 showTimer(server, true);
 
 }
-
 }
 
 private static void showTimer(MinecraftServer server, boolean tick) {
 int secs = (ticksLeft + 19) / 20;
+
 Component text = Component.literal("\u23F1 " + secs + "s");
 
 for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-player.displayClientMessage(text, true); // شريط الإجراءات
+player.displayClientMessage(text, true);
+
 if (tick && secs <= 3) {
-player.connection.send(new ClientboundSoundPacket(
-SoundEvents.UI_BUTTON_CLICK,
-SoundSource.MASTER,
+player.level().playSound(
+null,
 player.getX(), player.getY(), player.getZ(),
-1.0f, 1.5f,
-player.getRandom().nextLong()
-));
+SoundEvents.UI_BUTTON_CLICK.value(),
+SoundSource.MASTER,
+1.0f, 1.5f
+
+);
 
 }
 
@@ -123,19 +109,19 @@ player.getRandom().nextLong()
 
 private static void swapAll(MinecraftServer server) {
 if (pool == null) pool = buildPool(server.overworld().enabledFeatures());
+
 for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 if (player.isSpectator()) continue;
-
 swapInventory(player);
-player.connection.send(new ClientboundSoundPacket(
-BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.EXPERIENCE_ORB_PICKUP),
-SoundSource.MASTER,
+player.level().playSound(
+null,
 player.getX(), player.getY(), player.getZ(),
+SoundEvents.EXPERIENCE_ORB_PICKUP,
+SoundSource.MASTER,
 
-1.0f, 0.6f,
-player.getRandom().nextLong()
+1.0f, 0.6f
 
-));
+);
 player.displayClientMessage(Component.literal("\uD83D\uDD00 SWAP!"), true);
 
 }
@@ -144,9 +130,6 @@ player.displayClientMessage(Component.literal("\uD83D\uDD00 SWAP!"), true);
 private static void swapInventory(ServerPlayer player) {
 Inventory inv = player.getInventory();
 RandomSource random = player.getRandom();
-
-// يغطي شريط الأدوات السريع، والمخزون الرئيسي، والدروع، واليد الثانوية.
-
 
 for (int i = 0; i < inv.getContainerSize(); i++) {
 ItemStack old = inv.getItem(i);
